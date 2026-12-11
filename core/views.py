@@ -4,10 +4,15 @@ from django.db.models import Count
 from django.shortcuts import render
 from django.utils import timezone
 
-from patients.models import Appointment, Patient
+from appointments.models import Appointment
+from patients.models import Patient
 
 WEEKDAYS_SHORT = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya']
 WEEKDAYS = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba']
+
+
+def subscriptions(request):
+    return render(request, 'subscriptions.html')
 
 
 def dashboard(request):

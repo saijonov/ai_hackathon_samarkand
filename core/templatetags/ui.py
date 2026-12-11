@@ -199,7 +199,7 @@ def qs(context, key, value=''):
 @register.simple_tag
 def nav_stats():
     """Small counters for the sidebar: today's open visits and high no-show risks ahead."""
-    from patients.models import Appointment
+    from appointments.models import Appointment
 
     today = timezone.now().date()
     scheduled = Appointment.objects.filter(holat='rejalashtirilgan')

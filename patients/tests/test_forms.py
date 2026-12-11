@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from patients.models import Patient, Protocol
+from patients.models import Patient
 from patients.tests.factories import make_patient
 
 
@@ -55,32 +55,3 @@ class PatientFormTests(TestCase):
         response = self.client.post(reverse("patient_delete", kwargs={"pk": patient.pk}))
         self.assertRedirects(response, reverse("patient_list"))
         self.assertFalse(Patient.objects.filter(pk=patient.pk).exists())
-
-
-class ProtocolFormTests(TestCase):
-    def test_create_diabetes_protocol(self):
-        patient = make_patient()
-        response = self.client.post(
-            reverse("protocol_create", kwargs={"pk": patient.pk}),
-            {
-                "protocol_type": "diabetes",
-                "shifokor": "Dr. Botir Tursunov",
-                "glucose": "145.5",
-                "bmi": "31.2",
-                "blood_pressure": "85",
-                "insulin": "120",
-                "skin_thickness": "30",
-                "pregnancies": "2",
-                "diabetes_pedigree": "0.85",
-            },
-        )
-        protocol = Protocol.objects.get(bemor=patient)
-        self.assertRedirects(response, reverse("protocol_detail", kwargs={"pk": protocol.pk}))
-        self.assertEqual(protocol.glucose, 145.5)
-        self.assertIsNotNone(protocol.ai_prediction)
-
-    def test_protocol_requires_a_type(self):
-        patient = make_patient()
-        response = self.client.post(reverse("protocol_create", kwargs={"pk": patient.pk}), {"protocol_type": ""})
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(Protocol.objects.count(), 0)

@@ -1,10 +1,7 @@
-from datetime import timedelta
-
-from django.utils import timezone
-
 from accounts.models import User
 from clinics.models import Clinic
-from patients.models import Appointment, Patient, Protocol
+
+from patients.models import Patient
 
 
 def make_clinic(**overrides):
@@ -33,20 +30,3 @@ def make_patient(**overrides):
     }
     fields.update(overrides)
     return Patient.objects.create(**fields)
-
-
-def make_appointment(patient=None, when=None, **overrides):
-    fields = {
-        "bemor": patient or make_patient(),
-        "uchrashuv_sanasi": when or timezone.now() + timedelta(days=1),
-        "shifokor": "Dr. Botir Tursunov",
-        "bolim": "terapiya",
-    }
-    fields.update(overrides)
-    return Appointment.objects.create(**fields)
-
-
-def make_protocol(patient=None, **overrides):
-    fields = {"bemor": patient or make_patient(), "protocol_type": "diabetes"}
-    fields.update(overrides)
-    return Protocol.objects.create(**fields)
