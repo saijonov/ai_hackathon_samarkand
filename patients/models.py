@@ -1,10 +1,7 @@
 from django.db import models
-from django.utils import timezone
 
 
 class Patient(models.Model):
-    """Bemor modeli - Patient model"""
-
     JINS_CHOICES = [
         ('E', 'Erkak'),
         ('A', 'Ayol'),
@@ -47,7 +44,6 @@ class Patient(models.Model):
         ordering = ['-yaratilgan_sana']
 
     def kelmay_qolish_darajasi(self):
-        """Calculate no-show rate as percentage"""
         if self.umumiy_uchrashuvlar == 0:
             return 0
         return round((self.kelmaganlar_soni / self.umumiy_uchrashuvlar) * 100, 1)
@@ -57,8 +53,6 @@ class Patient(models.Model):
 
 
 class Appointment(models.Model):
-    """Uchrashuv modeli - Appointment model"""
-
     BOLIM_CHOICES = [
         ('terapiya', 'Terapiya'),
         ('kardiologiya', 'Kardiologiya'),
@@ -85,7 +79,7 @@ class Appointment(models.Model):
     uchrashuv_sanasi = models.DateTimeField(verbose_name='Uchrashuv sanasi')
     rejalashtirilgan_sana = models.DateTimeField(auto_now_add=True, verbose_name='Rejalashtirilgan sana')
     shifokor = models.CharField(max_length=200, verbose_name='Shifokor')
-    bolim = models.CharField(max_length=50, choices=BOLIM_CHOICES, verbose_name='Bölim')
+    bolim = models.CharField(max_length=50, choices=BOLIM_CHOICES, verbose_name="Bo'lim")
     sms_yuborildi = models.BooleanField(default=False, verbose_name='SMS yuborildi')
     kelmay_qolish_riski = models.FloatField(null=True, blank=True, verbose_name='Kelmay qolish riski')
     qand_riski = models.FloatField(null=True, blank=True, verbose_name='Qand riski')
@@ -104,7 +98,6 @@ class Appointment(models.Model):
         ordering = ['-uchrashuv_sanasi']
 
     def kunlar_farqi(self):
-        """Calculate days between scheduling and appointment"""
         if self.uchrashuv_sanasi and self.rejalashtirilgan_sana:
             delta = self.uchrashuv_sanasi - self.rejalashtirilgan_sana
             return delta.days
@@ -115,8 +108,6 @@ class Appointment(models.Model):
 
 
 class HealthScreening(models.Model):
-    """Sog'liqni Tekshirish modeli - Health Screening model"""
-
     bemor = models.ForeignKey(
         Patient,
         on_delete=models.CASCADE,
@@ -141,11 +132,11 @@ class HealthScreening(models.Model):
     qand_ehtimoli = models.FloatField(null=True, blank=True, verbose_name='Qand ehtimoli')
     yurak_ehtimoli = models.FloatField(null=True, blank=True, verbose_name='Yurak ehtimoli')
     tekshirilgan_sana = models.DateTimeField(auto_now_add=True, verbose_name='Tekshirilgan sana')
-    izoh = models.TextField(blank=True, verbose_name='Shifokor izohi')
+    izoh = models.TextField(blank=True, verbose_name="Shifokor izohi")
 
     class Meta:
-        verbose_name = 'Sog\'liqni tekshirish'
-        verbose_name_plural = 'Sog\'liqni tekshirishlar'
+        verbose_name = "Sog'liqni tekshirish"
+        verbose_name_plural = "Sog'liqni tekshirishlar"
         ordering = ['-tekshirilgan_sana']
 
     def __str__(self):
@@ -153,8 +144,6 @@ class HealthScreening(models.Model):
 
 
 class Protocol(models.Model):
-    """Protokol modeli - Protocol model for patient medical records"""
-
     PROTOCOL_TYPE_CHOICES = [
         ('diabetes', 'Qand kasalligi (Diabetes)'),
         ('heart', 'Yurak kasalligi (Heart Disease)'),
@@ -172,7 +161,6 @@ class Protocol(models.Model):
         (0, 'Ayol'),
     ]
 
-    # Chest Pain Types for Heart Disease
     CHEST_PAIN_CHOICES = [
         (0, 'Asimptomatik'),
         (1, 'Atipik angina'),
@@ -180,7 +168,6 @@ class Protocol(models.Model):
         (3, 'Tipik angina'),
     ]
 
-    # Basic Info
     bemor = models.ForeignKey(
         Patient,
         on_delete=models.CASCADE,
@@ -197,7 +184,6 @@ class Protocol(models.Model):
     izoh = models.TextField(blank=True, verbose_name='Izoh')
     transcript = models.TextField(blank=True, verbose_name='Ovozli yozuv matni')
 
-    # Medical Info (shared)
     qon_guruhi = models.CharField(
         max_length=10,
         choices=QON_GURUHI_CHOICES,
@@ -210,8 +196,6 @@ class Protocol(models.Model):
     gipertoniya = models.BooleanField(default=False, verbose_name='Gipertoniya mavjud')
     yurak_kasalligi = models.BooleanField(default=False, verbose_name='Yurak kasalligi mavjud')
 
-    # ============ DIABETES FIELDS ============
-    # From diabetes.csv: Pregnancies, Glucose, BloodPressure, SkinThickness, Insulin, BMI, DiabetesPedigreeFunction, Age
     pregnancies = models.IntegerField(null=True, blank=True, verbose_name='Homiladorlik soni',
                                        help_text='0-17 orasida')
     glucose = models.FloatField(null=True, blank=True, verbose_name='Glyukoza darajasi (mg/dL)',
@@ -227,8 +211,6 @@ class Protocol(models.Model):
     diabetes_pedigree = models.FloatField(null=True, blank=True, verbose_name='Irsiy omil koeffitsienti',
                                           help_text='0.0-2.5 orasida')
 
-    # ============ HEART DISEASE FIELDS ============
-    # From heart.csv: age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal
     sex = models.IntegerField(null=True, blank=True, choices=JINS_CHOICES, verbose_name='Jins (model uchun)')
     chest_pain_type = models.IntegerField(null=True, blank=True, choices=CHEST_PAIN_CHOICES,
                                           verbose_name='Ko\'krak og\'rig\'i turi')
@@ -253,7 +235,6 @@ class Protocol(models.Model):
     thal = models.IntegerField(null=True, blank=True, verbose_name='Talassemiya',
                                help_text='1=Normal, 2=Tuzatilgan nuqson, 3=Qaytmas nuqson')
 
-    # AI Prediction Results
     ai_prediction = models.FloatField(null=True, blank=True, verbose_name='AI bashorat natijasi (%)')
     risk_level = models.CharField(max_length=20, blank=True, verbose_name='Xavf darajasi')
 

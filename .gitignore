@@ -94,6 +94,7 @@ Thumbs.db
 Desktop.ini
 
 # Project specific
+db.sqlite3
 *.sqlite3-journal
 staticfiles/
 media/
