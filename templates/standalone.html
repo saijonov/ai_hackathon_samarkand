@@ -1,0 +1,42 @@
+{% load static %}<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111111">
+    <title>{% block title %}AID.uz{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            corePlugins: { preflight: false },
+            theme: {
+                extend: {
+                    colors: {
+                        ink: '#111111',
+                        ink2: '#3D3A2A',
+                        surface: '#F4F4F1',
+                        line: '#EFEFEA',
+                        brand: '#FFDD2D',
+                        ysoft: '#FFF3B0',
+                        ynote: '#FFF6CC',
+                        muted: '#6B6A63',
+                        muted2: '#8A8980',
+                    },
+                    fontFamily: { sans: ['Onest', 'Manrope', 'Inter', 'Arial', 'sans-serif'] },
+                },
+            },
+        };
+    </script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=9">
+</head>
+<body>
+{% block content %}{% endblock %}
+</body>
+</html>

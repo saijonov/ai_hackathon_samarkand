@@ -1,0 +1,10 @@
+{% load ui %}{% if form.errors %}
+<div class="note mb-5" role="alert">
+    {% icon 'alert' 22 %}
+    <span>
+        <b>To'g'irlang:</b>
+        {% for field in form %}{% for error in field.errors %}<br>{{ field.label }}: {{ error }}{% endfor %}{% endfor %}
+        {% for error in form.non_field_errors %}<br>{{ error }}{% endfor %}
+    </span>
+</div>
+{% endif %}

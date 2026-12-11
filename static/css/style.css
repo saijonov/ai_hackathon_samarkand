@@ -777,3 +777,7 @@ input[type="datetime-local"].input, input[type="date"].input { cursor: pointer; 
     .choice { min-height: 170px; padding: 22px; }
     .choice img { width: 96px; height: 90px; }
 }
+
+.login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.login-card { width: 100%; max-width: 440px; padding: 36px 32px; }
+.login-brand { padding: 0 10px 22px; }

@@ -1,0 +1,43 @@
+{% extends 'standalone.html' %}
+{% load static ui %}
+
+{% block title %}Kirish{% endblock %}
+
+{% block content %}
+<main class="login">
+    <section class="card-white login-card rise">
+        <a href="{% url 'login' %}" class="brand login-brand">
+            <img src="{% static 'img/logo-3d.png' %}" alt="" class="brand-logo">
+            <span>
+                <span class="brand-name" style="display:block">AID.uz</span>
+                <span class="brand-sub" style="display:block">AI Doctor</span>
+            </span>
+        </a>
+
+        <h1 class="h2">Klinikaga kirish</h1>
+        <p class="lead">Login va parolni kiriting</p>
+
+        {% if form.non_field_errors %}
+        <div class="note mt-5" role="alert">
+            {% icon 'alert' 22 %}
+            <span>Login yoki parol noto'g'ri. Qayta urinib ko'ring.</span>
+        </div>
+        {% endif %}
+
+        <form method="post" class="flex flex-col gap-5 mt-6">
+            {% csrf_token %}
+            <div class="field">
+                <label for="{{ form.username.id_for_label }}" class="field-label">Login</label>
+                <input type="text" name="username" id="{{ form.username.id_for_label }}" class="input"
+                       autocomplete="username" required autofocus value="{{ form.username.value|default:'' }}">
+            </div>
+            <div class="field">
+                <label for="{{ form.password.id_for_label }}" class="field-label">Parol</label>
+                <input type="password" name="password" id="{{ form.password.id_for_label }}" class="input"
+                       autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-ink btn-lg btn-block">{% icon 'arrow-right' 18 '' 2.4 %}Kirish</button>
+        </form>
+    </section>
+</main>
+{% endblock %}
