@@ -179,7 +179,7 @@
 
 {% block scripts %}
 {% if not is_edit %}
-<script src="{% static 'js/voice_recorder.js' %}"></script>
+<script src="{% static 'js/voice_recorder.js' %}?v=2"></script>
 <script>
 (function () {
     VoiceRecorder(document.getElementById('voice'));
@@ -224,7 +224,7 @@
         try {
             var response = await fetch('/api/extract-patient-from-transcript/', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: Object.assign({ 'Content-Type': 'application/json' }, aidCsrfHeader()),
                 body: JSON.stringify({ transcript: transcript })
             });
             var result = await response.json();

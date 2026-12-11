@@ -3,7 +3,6 @@ import json
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
-from django.views.decorators.csrf import csrf_exempt
 
 from core.permissions import ALL_ROLES, role_required
 from ml_models.predictor import get_risk_level_uzbek, predict_diabetes, predict_heart_disease
@@ -125,7 +124,6 @@ def patient_delete(request, pk):
 
 
 @role_required(*ALL_ROLES)
-@csrf_exempt
 def extract_patient_from_transcript(request):
     if request.method == 'POST':
         try:

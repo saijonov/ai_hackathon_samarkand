@@ -169,6 +169,15 @@
             setTimeout(function () { t.remove(); }, 300);
         }, 3400);
     };
+    window.aidCsrfHeader = function () {
+        var parts = document.cookie ? document.cookie.split('; ') : [];
+        for (var i = 0; i < parts.length; i++) {
+            if (parts[i].indexOf('csrftoken=') === 0) {
+                return { 'X-CSRFToken': decodeURIComponent(parts[i].slice('csrftoken='.length)) };
+            }
+        }
+        return {};
+    };
     document.querySelectorAll('[data-dismiss]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var box = btn.closest('.flash');

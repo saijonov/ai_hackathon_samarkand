@@ -270,7 +270,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/voice_recorder.js' %}"></script>
+<script src="{% static 'js/voice_recorder.js' %}?v=2"></script>
 <script>
 (function () {
     var selectedType = null;
@@ -343,7 +343,7 @@
         try {
             var response = await fetch('/api/extract-from-transcript/', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: Object.assign({ 'Content-Type': 'application/json' }, aidCsrfHeader()),
                 body: JSON.stringify({ protocol_type: selectedType, transcript: transcript })
             });
             var result = await response.json();

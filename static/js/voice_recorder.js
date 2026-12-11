@@ -74,7 +74,7 @@
             var form = new FormData();
             form.append('audio', blob, 'recording.webm');
             try {
-                var response = await fetch('/transcribe-audio/', { method: 'POST', body: form });
+                var response = await fetch('/transcribe-audio/', { method: 'POST', headers: window.aidCsrfHeader(), body: form });
                 var result = await response.json();
                 if (result.success) {
                     if (transcript) {

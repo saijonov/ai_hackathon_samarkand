@@ -5,7 +5,6 @@ from django.conf import settings
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
-from django.views.decorators.csrf import csrf_exempt
 from elevenlabs.client import ElevenLabs
 
 from core.permissions import MEDICAL_ROLES, role_required
@@ -158,7 +157,6 @@ def health_screening_create(request, pk):
     return render(request, 'protocols/screening_form.html', {'patient': patient})
 
 
-@csrf_exempt
 @role_required(*MEDICAL_ROLES)
 def transcribe_audio(request):
     if request.method == 'POST' and request.FILES.get('audio'):
@@ -192,7 +190,6 @@ def transcribe_audio(request):
     return JsonResponse({'success': False, 'message': 'Audio fayl topilmadi'}, status=400)
 
 
-@csrf_exempt
 @role_required(*MEDICAL_ROLES)
 def extract_from_transcript(request):
     if request.method == 'POST':
