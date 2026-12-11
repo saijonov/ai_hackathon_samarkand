@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from core.http import redirect_back
 from core.permissions import ALL_ROLES, role_required
@@ -128,18 +129,16 @@ def appointment_edit(request, pk):
     return render(request, 'appointments/appointment_form.html', context)
 
 
+@require_POST
 @role_required(*ALL_ROLES)
 def appointment_delete(request, pk):
     appointment = clinic_appointment(request.user.klinika, pk)
-
-    if request.method == 'POST':
-        appointment.delete()
-        messages.success(request, "Uchrashuv o'chirildi!")
-        return redirect_back(request, 'appointment_list')
-
-    return redirect('appointment_list')
+    appointment.delete()
+    messages.success(request, "Uchrashuv o'chirildi!")
+    return redirect_back(request, 'appointment_list')
 
 
+@require_POST
 @role_required(*ALL_ROLES)
 def appointment_complete(request, pk):
     appointment = clinic_appointment(request.user.klinika, pk)
@@ -149,6 +148,7 @@ def appointment_complete(request, pk):
     return redirect_back(request, 'appointment_list')
 
 
+@require_POST
 @role_required(*ALL_ROLES)
 def appointment_cancel(request, pk):
     appointment = clinic_appointment(request.user.klinika, pk)
@@ -158,15 +158,17 @@ def appointment_cancel(request, pk):
     return redirect_back(request, 'appointment_list')
 
 
+@require_POST
 @role_required(*ALL_ROLES)
 def appointment_noshow(request, pk):
     appointment = clinic_appointment(request.user.klinika, pk)
-    appointment.holat = 'kelmagan'
-    appointment.save()
+    if appointment.holat != 'kelmagan':
+        appointment.holat = 'kelmagan'
+        appointment.save()
 
-    patient = appointment.bemor
-    patient.kelmaganlar_soni += 1
-    patient.save()
+        patient = appointment.bemor
+        patient.kelmaganlar_soni += 1
+        patient.save()
 
     messages.info(request, "Uchrashuv 'kelmagan' deb belgilandi!")
     return redirect_back(request, 'appointment_list')

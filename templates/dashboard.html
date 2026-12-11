@@ -168,9 +168,9 @@
                     <td class="t-right">
                         {% if appointment.holat == 'rejalashtirilgan' %}
                         <div class="actions-inline">
-                            <a href="{% url 'appointment_complete' appointment.pk %}?next={{ request.path|urlencode }}" class="act act-yes" title="Yakunlash" aria-label="Yakunlash">{% icon 'check' 18 '' 2.6 %}</a>
-                            <a href="{% url 'appointment_noshow' appointment.pk %}?next={{ request.path|urlencode }}" class="act" title="Kelmadi" aria-label="Kelmadi deb belgilash">{% icon 'user-x' 18 %}</a>
-                            <a href="{% url 'appointment_cancel' appointment.pk %}?next={{ request.path|urlencode }}" class="act" title="Bekor qilish" aria-label="Bekor qilish">{% icon 'x' 18 '' 2.4 %}</a>
+                            <form method="post" action="{% url 'appointment_complete' appointment.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button type="submit" class="act act-yes" title="Yakunlash" aria-label="Yakunlash">{% icon 'check' 18 '' 2.6 %}</button></form>
+                            <form method="post" action="{% url 'appointment_noshow' appointment.pk %}" data-confirm="Bemor kelmagan deb belgilansinmi?">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button type="submit" class="act" title="Kelmadi" aria-label="Kelmadi deb belgilash">{% icon 'user-x' 18 %}</button></form>
+                            <form method="post" action="{% url 'appointment_cancel' appointment.pk %}" data-confirm="Uchrashuv bekor qilinsinmi?">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button type="submit" class="act" title="Bekor qilish" aria-label="Bekor qilish">{% icon 'x' 18 '' 2.4 %}</button></form>
                         </div>
                         {% endif %}
                     </td>

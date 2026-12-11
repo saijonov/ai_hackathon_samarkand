@@ -132,14 +132,22 @@
                     <td class="t-right">
                         <div class="actions-inline">
                             {% if appointment.holat == 'rejalashtirilgan' %}
-                            <a href="{% url 'appointment_complete' appointment.pk %}?next={{ request.get_full_path|urlencode }}" class="act act-yes" title="Yakunlash" aria-label="Yakunlash">{% icon 'check' 18 '' 2.6 %}</a>
+                            <form method="post" action="{% url 'appointment_complete' appointment.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit" class="act act-yes" title="Yakunlash" aria-label="Yakunlash">{% icon 'check' 18 '' 2.6 %}</button></form>
                             {% endif %}
                             <details class="menu">
                                 <summary class="act" title="Boshqa amallar" aria-label="Boshqa amallar">{% icon 'more' 18 '' 2.6 %}</summary>
                                 <div class="menu-pop">
                                     {% if appointment.holat == 'rejalashtirilgan' %}
-                                    <a href="{% url 'appointment_noshow' appointment.pk %}?next={{ request.get_full_path|urlencode }}" class="menu-item">{% icon 'user-x' 18 %}Kelmadi deb belgilash</a>
-                                    <a href="{% url 'appointment_cancel' appointment.pk %}?next={{ request.get_full_path|urlencode }}" class="menu-item">{% icon 'ban' 18 %}Bekor qilish</a>
+                                    <form method="post" action="{% url 'appointment_noshow' appointment.pk %}" data-confirm="Bemor kelmagan deb belgilansinmi?">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="menu-item">{% icon 'user-x' 18 %}Kelmadi deb belgilash</button>
+                                    </form>
+                                    <form method="post" action="{% url 'appointment_cancel' appointment.pk %}" data-confirm="Uchrashuv bekor qilinsinmi?">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="menu-item">{% icon 'ban' 18 %}Bekor qilish</button>
+                                    </form>
                                     {% endif %}
                                     <a href="{% url 'appointment_edit' appointment.pk %}" class="menu-item">{% icon 'pencil' 18 %}Tahrirlash</a>
                                     <form method="post" action="{% url 'appointment_delete' appointment.pk %}" data-confirm="{{ appointment.bemor.ism }} bilan uchrashuv o'chirilsinmi?">
