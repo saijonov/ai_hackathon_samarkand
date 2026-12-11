@@ -102,3 +102,4 @@ media/
 # Exclude large ML models
 ml_models/*.pkl
 ml_models/*.joblib
+ml_models/artifacts/
