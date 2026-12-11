@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from core.permissions import ALL_ROLES, role_required
 from django.views.decorators.csrf import csrf_exempt
 
 from ml_models.predictor import get_risk_level_uzbek, predict_diabetes, predict_heart_disease
@@ -12,6 +13,7 @@ from protocols.gpt_service import extract_patient_data_from_transcript
 from .models import Patient
 
 
+@role_required(*ALL_ROLES)
 def patient_list(request):
     query = request.GET.get('q', '')
 
@@ -30,6 +32,7 @@ def patient_list(request):
     return render(request, 'patients/patient_list.html', context)
 
 
+@role_required(*ALL_ROLES)
 def patient_detail(request, pk):
     patient = get_object_or_404(Patient, pk=pk)
 
@@ -57,6 +60,7 @@ def patient_detail(request, pk):
     return render(request, 'patients/patient_detail.html', context)
 
 
+@role_required(*ALL_ROLES)
 def patient_create(request):
     if request.method == 'POST':
         try:
@@ -100,6 +104,7 @@ def patient_create(request):
     return render(request, 'patients/patient_form.html')
 
 
+@role_required(*ALL_ROLES)
 def patient_edit(request, pk):
     patient = get_object_or_404(Patient, pk=pk)
 
@@ -126,6 +131,7 @@ def patient_edit(request, pk):
     return render(request, 'patients/patient_form.html', context)
 
 
+@role_required(*ALL_ROLES)
 def patient_delete(request, pk):
     patient = get_object_or_404(Patient, pk=pk)
 
@@ -138,6 +144,7 @@ def patient_delete(request, pk):
 
 
 @csrf_exempt
+@role_required(*ALL_ROLES)
 def extract_patient_from_transcript(request):
     if request.method == 'POST':
         try:

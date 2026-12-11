@@ -1,11 +1,14 @@
-from django.test import TestCase
 from django.urls import reverse
 
+from core.test_cases import ClinicTestCase
 from patients.models import Patient
 from patients.tests.factories import make_patient
 
 
-class PatientFormTests(TestCase):
+class PatientFormTests(ClinicTestCase):
+    def setUp(self):
+        self.login(self.receptionist)
+
     def test_create_patient(self):
         response = self.client.post(
             reverse("patient_create"),

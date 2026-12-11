@@ -1,0 +1,15 @@
+{% extends 'standalone.html' %}
+{% load static ui %}
+
+{% block title %}Sahifa topilmadi{% endblock %}
+
+{% block content %}
+<main class="login">
+    <section class="card-white login-card rise" style="text-align:center">
+        <img src="{% static 'img/3d/clipboard.png' %}" alt="" class="obj" style="width:120px; height:108px; margin:0 auto">
+        <h1 class="h2 mt-5">Sahifa topilmadi</h1>
+        <p class="lead">Bu manzil bo'yicha sahifa yo'q yoki u o'chirilgan.</p>
+        <a href="{% url 'dashboard' %}" class="btn btn-ink btn-lg btn-block mt-6">{% icon 'home' 18 %}Bosh sahifaga</a>
+    </section>
+</main>
+{% endblock %}

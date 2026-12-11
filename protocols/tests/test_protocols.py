@@ -1,18 +1,22 @@
-from django.test import TestCase
 from django.urls import reverse
 
+from core.test_cases import ClinicTestCase
 from patients.tests.factories import make_patient
 
 from protocols.models import Protocol
 from protocols.tests.factories import make_protocol, make_screening
 
 
-class ProtocolPageTests(TestCase):
+class ProtocolPageTests(ClinicTestCase):
     @classmethod
     def setUpTestData(cls):
+        super().setUpTestData()
         cls.patient = make_patient()
         cls.protocol = make_protocol(cls.patient)
         cls.screening = make_screening(cls.patient)
+
+    def setUp(self):
+        self.login(self.doctor)
 
     def test_every_protocol_page_opens(self):
         pages = {
@@ -42,7 +46,10 @@ class ProtocolPageTests(TestCase):
         self.assertEqual(response.status_code, 400)
 
 
-class ProtocolFormTests(TestCase):
+class ProtocolFormTests(ClinicTestCase):
+    def setUp(self):
+        self.login(self.doctor)
+
     def test_create_diabetes_protocol(self):
         patient = make_patient()
         response = self.client.post(

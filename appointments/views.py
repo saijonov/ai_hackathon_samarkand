@@ -6,12 +6,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from core.http import redirect_back
+from core.permissions import ALL_ROLES, role_required
 from ml_models.predictor import predict_diabetes, predict_heart_disease, predict_noshow
 from patients.models import Patient
 
 from .models import Appointment
 
 
+@role_required(*ALL_ROLES)
 def appointment_list(request):
     appointments = Appointment.objects.select_related('bemor').all()
     counts = {
@@ -64,6 +66,7 @@ def appointment_list(request):
     return render(request, 'appointments/appointment_list.html', context)
 
 
+@role_required(*ALL_ROLES)
 def appointment_create(request):
     if request.method == 'POST':
         try:
@@ -106,6 +109,7 @@ def appointment_create(request):
     return render(request, 'appointments/appointment_form.html', context)
 
 
+@role_required(*ALL_ROLES)
 def appointment_edit(request, pk):
     appointment = get_object_or_404(Appointment, pk=pk)
 
@@ -128,6 +132,7 @@ def appointment_edit(request, pk):
     return render(request, 'appointments/appointment_form.html', context)
 
 
+@role_required(*ALL_ROLES)
 def appointment_delete(request, pk):
     appointment = get_object_or_404(Appointment, pk=pk)
 
@@ -139,6 +144,7 @@ def appointment_delete(request, pk):
     return redirect('appointment_list')
 
 
+@role_required(*ALL_ROLES)
 def appointment_complete(request, pk):
     appointment = get_object_or_404(Appointment, pk=pk)
     appointment.holat = 'yakunlangan'
@@ -147,6 +153,7 @@ def appointment_complete(request, pk):
     return redirect_back(request, 'appointment_list')
 
 
+@role_required(*ALL_ROLES)
 def appointment_cancel(request, pk):
     appointment = get_object_or_404(Appointment, pk=pk)
     appointment.holat = 'bekor_qilingan'
@@ -155,6 +162,7 @@ def appointment_cancel(request, pk):
     return redirect_back(request, 'appointment_list')
 
 
+@role_required(*ALL_ROLES)
 def appointment_noshow(request, pk):
     appointment = get_object_or_404(Appointment, pk=pk)
     appointment.holat = 'kelmagan'

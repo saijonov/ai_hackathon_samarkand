@@ -1,0 +1,6 @@
+{% load ui %}
+<a href="{% url 'password_change' %}" class="menu-item">{% icon 'lock' 18 %}Parolni o'zgartirish</a>
+<form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="menu-item">{% icon 'log-out' 18 %}Chiqish</button>
+</form>

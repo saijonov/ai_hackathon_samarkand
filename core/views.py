@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from django.db.models import Count
 from django.shortcuts import render
+from .permissions import ADMIN_ROLES, ALL_ROLES, role_required
 from django.utils import timezone
 
 from appointments.models import Appointment
@@ -11,10 +12,12 @@ WEEKDAYS_SHORT = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya']
 WEEKDAYS = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba']
 
 
+@role_required(*ADMIN_ROLES)
 def subscriptions(request):
     return render(request, 'subscriptions.html')
 
 
+@role_required(*ALL_ROLES)
 def dashboard(request):
     today = timezone.now().date()
 

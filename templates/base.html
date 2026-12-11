@@ -64,6 +64,7 @@
         </a>
     </nav>
 
+    {% if admin_access %}
     <p class="nav-label">Boshqaruv</p>
     <nav class="nav">
         <a href="{% url 'subscriptions' %}" class="nav-link {% if '/subscriptions' in p %}is-active{% endif %}">
@@ -73,6 +74,7 @@
             <img src="{% static 'img/nav/nav-settings.png' %}" alt="" class="nav-ic">Sozlamalar<span class="nav-soon">Tez orada</span>
         </span>
     </nav>
+    {% endif %}
 
     <a href="{% url 'patient_create' %}" class="side-promo">
         <span class="mic-dot"><img src="{% static 'img/nav/nav-mic.png' %}" alt=""></span>
@@ -80,10 +82,16 @@
         <span>Gapiring, AI bemor kartasini o'zi to'ldiradi</span>
     </a>
 
-    <div class="user-chip">
-        <span class="avatar avatar-sm avatar-yellow">D</span>
-        <span><b>Dr. Shifokor</b><small>Administrator</small></span>
-    </div>
+    <details class="menu user-chip">
+        <summary class="flex items-center gap-3 cursor-pointer">
+            <span class="avatar avatar-sm avatar-yellow">{{ request.user.ism|initial }}</span>
+            <span><b>{{ request.user.ism }}</b><small>{{ request.user.get_rol_display }}</small></span>
+            <span class="ml-auto muted-2">{% icon 'chevron-down' 18 '' 2.4 %}</span>
+        </summary>
+        <div class="menu-pop">
+            {% include 'partials/user_menu_items.html' %}
+        </div>
+    </details>
 </aside>
 
 <main class="main">
@@ -94,7 +102,12 @@
                 <span class="brand-name">AID.uz</span>
             </a>
             <a href="{% url 'patient_list' %}" class="icon-btn" aria-label="Qidirish">{% icon 'search' 22 %}</a>
-            <span class="avatar">D</span>
+            <details class="menu">
+                <summary class="avatar cursor-pointer" title="{{ request.user.ism }}">{{ request.user.ism|initial }}</summary>
+                <div class="menu-pop">
+                    {% include 'partials/user_menu_items.html' %}
+                </div>
+            </details>
         </header>
 
         <div class="topbar">
@@ -110,7 +123,7 @@
                 {% icon 'bell' 22 %}
                 {% if nav.alerts %}<span class="badge-dot"></span>{% endif %}
             </a>
-            <span class="avatar avatar-lg" title="Dr. Shifokor">D</span>
+            <span class="avatar avatar-lg" title="{{ request.user.ism }}">{{ request.user.ism|initial }}</span>
         </div>
 
         {% if messages %}
@@ -138,7 +151,7 @@
     <a href="{% url 'dashboard' %}" class="{% if p == '/home/' or p == '/' %}is-active{% endif %}"><img src="{% static 'img/nav/nav-home.png' %}" alt="" class="nav-ic"><span>Asosiy</span></a>
     <a href="{% url 'patient_list' %}" class="{% if '/patients' in p or '/protocols' in p %}is-active{% endif %}"><img src="{% static 'img/nav/nav-users.png' %}" alt="" class="nav-ic"><span>Bemorlar</span></a>
     <a href="{% url 'appointment_list' %}" class="{% if '/appointments' in p %}is-active{% endif %}"><img src="{% static 'img/3d/calendar.png' %}" alt="" class="nav-ic"><span>Uchrashuvlar</span>{% if nav.today %}<i class="badge-dot"></i>{% endif %}</a>
-    <a href="{% url 'subscriptions' %}" class="{% if '/subscriptions' in p %}is-active{% endif %}"><img src="{% static 'img/nav/nav-card.png' %}" alt="" class="nav-ic"><span>Obuna</span></a>
+    {% if admin_access %}<a href="{% url 'subscriptions' %}" class="{% if '/subscriptions' in p %}is-active{% endif %}"><img src="{% static 'img/nav/nav-card.png' %}" alt="" class="nav-ic"><span>Obuna</span></a>{% endif %}
 </nav>
 {% endwith %}
 

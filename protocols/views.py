@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from core.permissions import MEDICAL_ROLES, role_required
 from django.views.decorators.csrf import csrf_exempt
 from elevenlabs.client import ElevenLabs
 
@@ -21,6 +22,7 @@ from .gpt_service import extract_medical_data_from_transcript, get_schema_for_pr
 from .models import HealthScreening, Protocol
 
 
+@role_required(*MEDICAL_ROLES)
 def protocol_list(request, pk):
     patient = get_object_or_404(Patient, pk=pk)
 
@@ -31,6 +33,7 @@ def protocol_list(request, pk):
     return render(request, 'protocols/protocol_list.html', context)
 
 
+@role_required(*MEDICAL_ROLES)
 def protocol_create(request, pk):
     patient = get_object_or_404(Patient, pk=pk)
 
@@ -112,6 +115,7 @@ def protocol_create(request, pk):
     return render(request, 'protocols/protocol_form.html', context)
 
 
+@role_required(*MEDICAL_ROLES)
 def protocol_detail(request, pk):
     protocol = get_object_or_404(Protocol, pk=pk)
 
@@ -122,6 +126,7 @@ def protocol_detail(request, pk):
     return render(request, 'protocols/protocol_detail.html', context)
 
 
+@role_required(*MEDICAL_ROLES)
 def health_screening_create(request, pk):
     patient = get_object_or_404(Patient, pk=pk)
 
@@ -171,6 +176,7 @@ def health_screening_create(request, pk):
 
 
 @csrf_exempt
+@role_required(*MEDICAL_ROLES)
 def transcribe_audio(request):
     if request.method == 'POST' and request.FILES.get('audio'):
         try:
@@ -207,6 +213,7 @@ def transcribe_audio(request):
 
 
 @csrf_exempt
+@role_required(*MEDICAL_ROLES)
 def extract_from_transcript(request):
     if request.method == 'POST':
         try:
@@ -251,6 +258,7 @@ def extract_from_transcript(request):
     }, status=405)
 
 
+@role_required(*MEDICAL_ROLES)
 def get_protocol_schema(request):
     protocol_type = request.GET.get('type')
     if not protocol_type:

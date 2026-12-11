@@ -1,15 +1,19 @@
-from django.test import TestCase
 from django.urls import reverse
 
 from appointments.tests.factories import make_appointment
+from core.test_cases import ClinicTestCase
 from patients.tests.factories import make_patient
 from protocols.tests.factories import make_protocol
 
 
-class PatientPageTests(TestCase):
+class PatientPageTests(ClinicTestCase):
     @classmethod
     def setUpTestData(cls):
+        super().setUpTestData()
         cls.patient = make_patient()
+
+    def setUp(self):
+        self.login(self.receptionist)
 
     def test_every_patient_page_opens(self):
         pages = {

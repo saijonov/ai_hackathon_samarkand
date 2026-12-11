@@ -1,0 +1,15 @@
+{% extends 'standalone.html' %}
+{% load ui %}
+
+{% block title %}Ruxsat yo'q{% endblock %}
+
+{% block content %}
+<main class="login">
+    <section class="card-white login-card rise" style="text-align:center">
+        <span class="tile tile-lg" style="margin:0 auto">{% icon 'lock' 28 %}</span>
+        <h1 class="h2 mt-5">Bu sahifaga ruxsat yo'q</h1>
+        <p class="lead">Sizning rolngiz uchun bu sahifa yopiq. Kerakli ruxsatni klinika administratoridan so'rang.</p>
+        <a href="{% url 'dashboard' %}" class="btn btn-ink btn-lg btn-block mt-6">{% icon 'home' 18 %}Bosh sahifaga</a>
+    </section>
+</main>
+{% endblock %}
