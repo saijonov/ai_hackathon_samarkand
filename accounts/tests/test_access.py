@@ -1,9 +1,6 @@
 from django.urls import reverse
 
-from appointments.tests.factories import make_appointment
-from core.test_cases import ClinicTestCase
-from patients.tests.factories import make_patient
-from protocols.tests.factories import make_protocol
+from core.testing import ClinicTestCase
 
 MEDICAL_ONLY = {"protocol_list", "protocol_create", "protocol_detail", "health_screening_create"}
 ADMIN_ONLY = {"subscriptions"}
@@ -11,7 +8,7 @@ ADMIN_ONLY = {"subscriptions"}
 
 class AccessMatrixTests(ClinicTestCase):
     def pages(self):
-        patient = make_patient()
+        patient = self.make_patient()
         return {
             "dashboard": {},
             "patient_list": {},
@@ -20,11 +17,11 @@ class AccessMatrixTests(ClinicTestCase):
             "patient_edit": {"pk": patient.pk},
             "protocol_list": {"pk": patient.pk},
             "protocol_create": {"pk": patient.pk},
-            "protocol_detail": {"pk": make_protocol(patient).pk},
+            "protocol_detail": {"pk": self.make_protocol(patient).pk},
             "health_screening_create": {"pk": patient.pk},
             "appointment_list": {},
             "appointment_create": {},
-            "appointment_edit": {"pk": make_appointment(patient).pk},
+            "appointment_edit": {"pk": self.make_appointment(patient).pk},
             "subscriptions": {},
             "password_change": {},
         }
@@ -59,7 +56,7 @@ class AccessMatrixTests(ClinicTestCase):
 
     def test_forbidden_page_shows_a_styled_error(self):
         self.login(self.receptionist)
-        patient = make_patient()
+        patient = self.make_patient()
         response = self.client.get(reverse("protocol_create", kwargs={"pk": patient.pk}))
         self.assertEqual(response.status_code, 403)
         self.assertTemplateUsed(response, "403.html")

@@ -2,11 +2,13 @@ from datetime import timedelta
 
 from django.db.models import Count
 from django.shortcuts import render
-from .permissions import ADMIN_ROLES, ALL_ROLES, role_required
 from django.utils import timezone
 
 from appointments.models import Appointment
-from patients.models import Patient
+from appointments.selectors import clinic_appointments
+from patients.selectors import clinic_patients
+
+from .permissions import ADMIN_ROLES, ALL_ROLES, role_required
 
 WEEKDAYS_SHORT = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya']
 WEEKDAYS = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba']
@@ -19,32 +21,25 @@ def subscriptions(request):
 
 @role_required(*ALL_ROLES)
 def dashboard(request):
+    clinic = request.user.klinika
     today = timezone.now().date()
+    appointments = clinic_appointments(clinic)
 
-    total_patients = Patient.objects.count()
-    today_appointments = Appointment.objects.filter(uchrashuv_sanasi__date=today).count()
-    high_risk_count = Appointment.objects.filter(
-        uchrashuv_sanasi__date=today, kelmay_qolish_riski__gte=0.7
-    ).count()
-    completed_today = Appointment.objects.filter(
-        uchrashuv_sanasi__date=today, holat='yakunlangan'
-    ).count()
+    total_patients = clinic_patients(clinic).count()
+    today_appointments = appointments.filter(uchrashuv_sanasi__date=today).count()
+    high_risk_count = appointments.filter(uchrashuv_sanasi__date=today, kelmay_qolish_riski__gte=0.7).count()
+    completed_today = appointments.filter(uchrashuv_sanasi__date=today, holat='yakunlangan').count()
 
-    todays_appointments = (
-        Appointment.objects.filter(uchrashuv_sanasi__date=today)
-        .select_related('bemor')
-        .order_by('uchrashuv_sanasi')[:10]
-    )
+    todays_appointments = appointments.filter(uchrashuv_sanasi__date=today).order_by('uchrashuv_sanasi')[:10]
 
     high_risk_appointments = (
-        Appointment.objects.filter(holat='rejalashtirilgan', kelmay_qolish_riski__gte=0.7)
-        .select_related('bemor')
+        appointments.filter(holat='rejalashtirilgan', kelmay_qolish_riski__gte=0.7)
         .order_by('-kelmay_qolish_riski')[:5]
     )
 
     bolim_names = dict(Appointment.BOLIM_CHOICES)
     dept_counts = {}
-    for row in Appointment.objects.filter(uchrashuv_sanasi__date=today).values('bolim').annotate(count=Count('id')):
+    for row in appointments.filter(uchrashuv_sanasi__date=today).values('bolim').annotate(count=Count('id')):
         key = str(row['bolim']).lower()
         dept_counts[key] = dept_counts.get(key, 0) + row['count']
     dept_max = max(dept_counts.values(), default=0)
@@ -57,10 +52,10 @@ def dashboard(request):
         for key, count in sorted(dept_counts.items(), key=lambda item: -item[1])
     ]
 
-    scheduled_today = Appointment.objects.filter(uchrashuv_sanasi__date=today, holat='rejalashtirilgan')
+    scheduled_today = appointments.filter(uchrashuv_sanasi__date=today, holat='rejalashtirilgan')
     next_appointment = (
-        scheduled_today.filter(uchrashuv_sanasi__gte=timezone.now()).select_related('bemor').order_by('uchrashuv_sanasi').first()
-        or scheduled_today.select_related('bemor').order_by('uchrashuv_sanasi').first()
+        scheduled_today.filter(uchrashuv_sanasi__gte=timezone.now()).order_by('uchrashuv_sanasi').first()
+        or scheduled_today.order_by('uchrashuv_sanasi').first()
     )
 
     week = []
@@ -69,7 +64,7 @@ def dashboard(request):
         week.append({
             'label': WEEKDAYS_SHORT[day.weekday()],
             'title': f"{WEEKDAYS[day.weekday()]}, {day.strftime('%d.%m')}",
-            'count': Appointment.objects.filter(uchrashuv_sanasi__date=day).count(),
+            'count': appointments.filter(uchrashuv_sanasi__date=day).count(),
             'today': offset == 0,
         })
 

@@ -21,8 +21,9 @@ def make_user(clinic=None, role=User.Rol.SHIFOKOR, **overrides):
     return User.objects.create_user(password="parol123", **fields)
 
 
-def make_patient(**overrides):
+def make_patient(clinic=None, **overrides):
     fields = {
+        "klinika": clinic if clinic is not None else make_clinic(),
         "ism": "Dilnoza Usmonova",
         "yosh": 41,
         "jins": "A",

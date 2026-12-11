@@ -1,16 +1,13 @@
 from django.urls import reverse
 
-from appointments.tests.factories import make_appointment
-from core.test_cases import ClinicTestCase
-from patients.tests.factories import make_patient
-from protocols.tests.factories import make_protocol
+from core.testing import ClinicTestCase
 
 
 class PatientPageTests(ClinicTestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        cls.patient = make_patient()
+        cls.patient = cls.make_patient()
 
     def setUp(self):
         self.login(self.receptionist)
@@ -29,8 +26,8 @@ class PatientPageTests(ClinicTestCase):
                 self.assertTemplateUsed(response, template)
 
     def test_patient_detail_shows_related_records(self):
-        appointment = make_appointment(self.patient)
-        protocol = make_protocol(self.patient)
+        appointment = self.make_appointment(self.patient)
+        protocol = self.make_protocol(self.patient)
         response = self.client.get(reverse("patient_detail", kwargs={"pk": self.patient.pk}))
         self.assertContains(response, self.patient.ism)
         self.assertContains(response, reverse("protocol_detail", kwargs={"pk": protocol.pk}))

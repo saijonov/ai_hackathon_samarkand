@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from core.test_cases import ClinicTestCase
+from core.testing import ClinicTestCase
 
 
 class CorePageTests(TestCase):

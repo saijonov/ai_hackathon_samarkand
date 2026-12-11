@@ -1,19 +1,17 @@
 from django.urls import reverse
 
-from core.test_cases import ClinicTestCase
-from patients.tests.factories import make_patient
+from core.testing import ClinicTestCase
 
 from protocols.models import Protocol
-from protocols.tests.factories import make_protocol, make_screening
 
 
 class ProtocolPageTests(ClinicTestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        cls.patient = make_patient()
-        cls.protocol = make_protocol(cls.patient)
-        cls.screening = make_screening(cls.patient)
+        cls.patient = cls.make_patient()
+        cls.protocol = cls.make_protocol(cls.patient)
+        cls.screening = cls.make_screening(cls.patient)
 
     def setUp(self):
         self.login(self.doctor)
@@ -51,7 +49,7 @@ class ProtocolFormTests(ClinicTestCase):
         self.login(self.doctor)
 
     def test_create_diabetes_protocol(self):
-        patient = make_patient()
+        patient = self.make_patient()
         response = self.client.post(
             reverse("protocol_create", kwargs={"pk": patient.pk}),
             {
@@ -72,13 +70,13 @@ class ProtocolFormTests(ClinicTestCase):
         self.assertIsNotNone(protocol.ai_prediction)
 
     def test_protocol_requires_a_type(self):
-        patient = make_patient()
+        patient = self.make_patient()
         response = self.client.post(reverse("protocol_create", kwargs={"pk": patient.pk}), {"protocol_type": ""})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Protocol.objects.count(), 0)
 
     def test_create_heart_protocol(self):
-        patient = make_patient(jins="E", yosh=58)
+        patient = self.make_patient(jins="E", yosh=58)
         response = self.client.post(
             reverse("protocol_create", kwargs={"pk": patient.pk}),
             {
@@ -98,7 +96,7 @@ class ProtocolFormTests(ClinicTestCase):
         self.assertFalse(protocol.fasting_blood_sugar)
 
     def test_create_screening(self):
-        patient = make_patient()
+        patient = self.make_patient()
         response = self.client.post(
             reverse("health_screening_create", kwargs={"pk": patient.pk}),
             {

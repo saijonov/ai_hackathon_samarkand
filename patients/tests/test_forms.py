@@ -1,8 +1,7 @@
 from django.urls import reverse
 
-from core.test_cases import ClinicTestCase
+from core.testing import ClinicTestCase
 from patients.models import Patient
-from patients.tests.factories import make_patient
 
 
 class PatientFormTests(ClinicTestCase):
@@ -43,7 +42,7 @@ class PatientFormTests(ClinicTestCase):
         self.assertEqual(Patient.objects.count(), 0)
 
     def test_edit_patient(self):
-        patient = make_patient()
+        patient = self.make_patient()
         response = self.client.post(
             reverse("patient_edit", kwargs={"pk": patient.pk}),
             {"ism": "Dilnoza Karimova", "yosh": "42", "jins": "A", "telefon": patient.telefon},
@@ -54,7 +53,7 @@ class PatientFormTests(ClinicTestCase):
         self.assertEqual(patient.yosh, 42)
 
     def test_delete_patient(self):
-        patient = make_patient()
+        patient = self.make_patient()
         response = self.client.post(reverse("patient_delete", kwargs={"pk": patient.pk}))
         self.assertRedirects(response, reverse("patient_list"))
         self.assertFalse(Patient.objects.filter(pk=patient.pk).exists())

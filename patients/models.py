@@ -18,6 +18,12 @@ class Patient(models.Model):
         ('AB-', 'AB-'),
     ]
 
+    klinika = models.ForeignKey(
+        'clinics.Clinic',
+        on_delete=models.CASCADE,
+        related_name='bemorlar',
+        verbose_name='Klinika',
+    )
     ism = models.CharField(max_length=200, verbose_name='Ism')
     yosh = models.IntegerField(verbose_name='Yosh')
     jins = models.CharField(max_length=1, choices=JINS_CHOICES, verbose_name='Jins')

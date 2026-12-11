@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User
-from core.test_cases import ClinicTestCase
+from core.testing import ClinicTestCase
 from patients.tests.factories import make_clinic, make_user
 
 

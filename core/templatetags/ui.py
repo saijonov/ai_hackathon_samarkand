@@ -197,13 +197,16 @@ def qs(context, key, value=''):
     return '?' + encoded if encoded else '?'
 
 
-@register.simple_tag
-def nav_stats():
-    """Small counters for the sidebar: today's open visits and high no-show risks ahead."""
+@register.simple_tag(takes_context=True)
+def nav_stats(context):
     from appointments.models import Appointment
 
+    user = context['request'].user
+    if not user.is_authenticated or user.klinika_id is None:
+        return {'today': 0, 'alerts': 0}
+
     today = timezone.now().date()
-    scheduled = Appointment.objects.filter(holat='rejalashtirilgan')
+    scheduled = Appointment.objects.filter(bemor__klinika=user.klinika, holat='rejalashtirilgan')
     return {
         'today': scheduled.filter(uchrashuv_sanasi__date=today).count(),
         'alerts': scheduled.filter(uchrashuv_sanasi__date__gte=today, kelmay_qolish_riski__gte=0.7).count(),

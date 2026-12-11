@@ -2,20 +2,21 @@ from datetime import timedelta
 
 from django.contrib import messages
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from core.http import redirect_back
 from core.permissions import ALL_ROLES, role_required
 from ml_models.predictor import predict_diabetes, predict_heart_disease, predict_noshow
-from patients.models import Patient
+from patients.selectors import clinic_patient, clinic_patients
 
 from .models import Appointment
+from .selectors import clinic_appointment, clinic_appointments
 
 
 @role_required(*ALL_ROLES)
 def appointment_list(request):
-    appointments = Appointment.objects.select_related('bemor').all()
+    appointments = clinic_appointments(request.user.klinika)
     counts = {
         'all': appointments.count(),
         'rejalashtirilgan': appointments.filter(holat='rejalashtirilgan').count(),
@@ -50,9 +51,7 @@ def appointment_list(request):
     elif date_filter == 'ertaga':
         appointments = appointments.filter(uchrashuv_sanasi__date=today + timedelta(days=1))
     elif date_filter == 'hafta':
-        appointments = appointments.filter(
-            uchrashuv_sanasi__date__range=[today, today + timedelta(days=7)]
-        )
+        appointments = appointments.filter(uchrashuv_sanasi__date__range=[today, today + timedelta(days=7)])
 
     context = {
         'appointments': appointments[:50],
@@ -62,17 +61,17 @@ def appointment_list(request):
         'risk': risk,
         'date_filter': date_filter,
     }
-
     return render(request, 'appointments/appointment_list.html', context)
 
 
 @role_required(*ALL_ROLES)
 def appointment_create(request):
-    if request.method == 'POST':
-        try:
-            patient_id = request.POST.get('bemor')
-            patient = Patient.objects.get(pk=patient_id)
+    clinic = request.user.klinika
+    patients = clinic_patients(clinic).order_by('ism')
 
+    if request.method == 'POST':
+        patient = clinic_patient(clinic, request.POST.get('bemor') or 0)
+        try:
             appointment = Appointment(
                 bemor=patient,
                 uchrashuv_sanasi=request.POST.get('uchrashuv_sanasi'),
@@ -103,15 +102,12 @@ def appointment_create(request):
         except Exception as e:
             messages.error(request, f"Xato: {str(e)}")
 
-    patients = Patient.objects.all().order_by('ism')
-
-    context = {'patients': patients, 'bolimlar': Appointment.BOLIM_CHOICES}
-    return render(request, 'appointments/appointment_form.html', context)
+    return render(request, 'appointments/appointment_form.html', {'patients': patients, 'bolimlar': Appointment.BOLIM_CHOICES})
 
 
 @role_required(*ALL_ROLES)
 def appointment_edit(request, pk):
-    appointment = get_object_or_404(Appointment, pk=pk)
+    appointment = clinic_appointment(request.user.klinika, pk)
 
     if request.method == 'POST':
         try:
@@ -127,14 +123,14 @@ def appointment_edit(request, pk):
         except Exception as e:
             messages.error(request, f"Xato: {str(e)}")
 
-    patients = Patient.objects.all().order_by('ism')
+    patients = clinic_patients(request.user.klinika).order_by('ism')
     context = {'appointment': appointment, 'patients': patients, 'is_edit': True, 'bolimlar': Appointment.BOLIM_CHOICES}
     return render(request, 'appointments/appointment_form.html', context)
 
 
 @role_required(*ALL_ROLES)
 def appointment_delete(request, pk):
-    appointment = get_object_or_404(Appointment, pk=pk)
+    appointment = clinic_appointment(request.user.klinika, pk)
 
     if request.method == 'POST':
         appointment.delete()
@@ -146,7 +142,7 @@ def appointment_delete(request, pk):
 
 @role_required(*ALL_ROLES)
 def appointment_complete(request, pk):
-    appointment = get_object_or_404(Appointment, pk=pk)
+    appointment = clinic_appointment(request.user.klinika, pk)
     appointment.holat = 'yakunlangan'
     appointment.save()
     messages.success(request, "Uchrashuv yakunlandi!")
@@ -155,7 +151,7 @@ def appointment_complete(request, pk):
 
 @role_required(*ALL_ROLES)
 def appointment_cancel(request, pk):
-    appointment = get_object_or_404(Appointment, pk=pk)
+    appointment = clinic_appointment(request.user.klinika, pk)
     appointment.holat = 'bekor_qilingan'
     appointment.save()
     messages.warning(request, "Uchrashuv bekor qilindi!")
@@ -164,7 +160,7 @@ def appointment_cancel(request, pk):
 
 @role_required(*ALL_ROLES)
 def appointment_noshow(request, pk):
-    appointment = get_object_or_404(Appointment, pk=pk)
+    appointment = clinic_appointment(request.user.klinika, pk)
     appointment.holat = 'kelmagan'
     appointment.save()
 

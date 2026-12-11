@@ -1,3 +1,4 @@
+import django.db.models.deletion
 from django.db import migrations, models
 
 
@@ -6,6 +7,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
+        ('clinics', '0001_initial'),
     ]
 
     operations = [
@@ -26,6 +28,7 @@ class Migration(migrations.Migration):
                 ('umumiy_uchrashuvlar', models.IntegerField(default=0, verbose_name='Umumiy uchrashuvlar')),
                 ('kelmaganlar_soni', models.IntegerField(default=0, verbose_name='Kelmaganlar soni')),
                 ('yaratilgan_sana', models.DateTimeField(auto_now_add=True, verbose_name='Yaratilgan sana')),
+                ('klinika', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='bemorlar', to='clinics.clinic', verbose_name='Klinika')),
             ],
             options={
                 'verbose_name': 'Bemor',

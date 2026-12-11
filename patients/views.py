@@ -1,62 +1,43 @@
 import json
 
 from django.contrib import messages
-from django.db.models import Q
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, redirect, render
-from core.permissions import ALL_ROLES, role_required
+from django.shortcuts import redirect, render
 from django.views.decorators.csrf import csrf_exempt
 
+from core.permissions import ALL_ROLES, role_required
 from ml_models.predictor import get_risk_level_uzbek, predict_diabetes, predict_heart_disease
 from protocols.gpt_service import extract_patient_data_from_transcript
 
 from .models import Patient
+from .selectors import clinic_patient, clinic_patients, search_patients
 
 
 @role_required(*ALL_ROLES)
 def patient_list(request):
-    query = request.GET.get('q', '')
-
-    if query:
-        patients = Patient.objects.filter(
-            Q(ism__icontains=query) | Q(telefon__icontains=query)
-        )
-    else:
-        patients = Patient.objects.all()
-
-    context = {
-        'patients': patients,
-        'query': query,
-    }
-
-    return render(request, 'patients/patient_list.html', context)
+    query = request.GET.get('q', '').strip()
+    clinic = request.user.klinika
+    patients = search_patients(clinic, query) if query else clinic_patients(clinic)
+    return render(request, 'patients/patient_list.html', {'patients': patients, 'query': query})
 
 
 @role_required(*ALL_ROLES)
 def patient_detail(request, pk):
-    patient = get_object_or_404(Patient, pk=pk)
+    patient = clinic_patient(request.user.klinika, pk)
 
     diabetes_risk = predict_diabetes(patient) * 100
     heart_risk = predict_heart_disease(patient) * 100
-
-    diabetes_risk_level = get_risk_level_uzbek(diabetes_risk / 100)
-    heart_risk_level = get_risk_level_uzbek(heart_risk / 100)
-
-    appointments = patient.uchrashuvlar.all()[:10]
-    screenings = patient.tekshiruvlar.all()[:5]
-    protocols = patient.protokollar.all()[:5]
 
     context = {
         'patient': patient,
         'diabetes_risk': diabetes_risk,
         'heart_risk': heart_risk,
-        'diabetes_risk_level': diabetes_risk_level,
-        'heart_risk_level': heart_risk_level,
-        'appointments': appointments,
-        'screenings': screenings,
-        'protocols': protocols,
+        'diabetes_risk_level': get_risk_level_uzbek(diabetes_risk / 100),
+        'heart_risk_level': get_risk_level_uzbek(heart_risk / 100),
+        'appointments': patient.uchrashuvlar.all()[:10],
+        'screenings': patient.tekshiruvlar.all()[:5],
+        'protocols': patient.protokollar.all()[:5],
     }
-
     return render(request, 'patients/patient_detail.html', context)
 
 
@@ -83,6 +64,7 @@ def patient_create(request):
                 return render(request, 'patients/patient_form.html')
 
             patient = Patient.objects.create(
+                klinika=request.user.klinika,
                 ism=ism,
                 yosh=int(yosh_str),
                 jins=jins,
@@ -106,7 +88,7 @@ def patient_create(request):
 
 @role_required(*ALL_ROLES)
 def patient_edit(request, pk):
-    patient = get_object_or_404(Patient, pk=pk)
+    patient = clinic_patient(request.user.klinika, pk)
 
     if request.method == 'POST':
         try:
@@ -127,13 +109,12 @@ def patient_edit(request, pk):
         except Exception as e:
             messages.error(request, f"Xato: {str(e)}")
 
-    context = {'patient': patient, 'is_edit': True}
-    return render(request, 'patients/patient_form.html', context)
+    return render(request, 'patients/patient_form.html', {'patient': patient, 'is_edit': True})
 
 
 @role_required(*ALL_ROLES)
 def patient_delete(request, pk):
-    patient = get_object_or_404(Patient, pk=pk)
+    patient = clinic_patient(request.user.klinika, pk)
 
     if request.method == 'POST':
         patient.delete()
@@ -143,8 +124,8 @@ def patient_delete(request, pk):
     return redirect('patient_detail', pk=pk)
 
 
-@csrf_exempt
 @role_required(*ALL_ROLES)
+@csrf_exempt
 def extract_patient_from_transcript(request):
     if request.method == 'POST':
         try:
@@ -152,37 +133,16 @@ def extract_patient_from_transcript(request):
             transcript = data.get('transcript')
 
             if not transcript:
-                return JsonResponse({
-                    'success': False,
-                    'error': 'transcript kerak'
-                }, status=400)
+                return JsonResponse({'success': False, 'error': 'transcript kerak'}, status=400)
 
             extracted_data = extract_patient_data_from_transcript(transcript)
 
             if 'error' in extracted_data:
-                return JsonResponse({
-                    'success': False,
-                    'error': extracted_data['error']
-                }, status=400)
+                return JsonResponse({'success': False, 'error': extracted_data['error']}, status=400)
 
-            return JsonResponse({
-                'success': True,
-                'data': extracted_data,
-                'message': "Ma'lumotlar muvaffaqiyatli ajratib olindi!"
-            })
+            return JsonResponse({'success': True, 'data': extracted_data})
 
         except json.JSONDecodeError:
-            return JsonResponse({
-                'success': False,
-                'error': 'Noto\'g\'ri JSON format'
-            }, status=400)
-        except Exception as e:
-            return JsonResponse({
-                'success': False,
-                'error': str(e)
-            }, status=500)
+            return JsonResponse({'success': False, 'error': "Noto'g'ri JSON format"}, status=400)
 
-    return JsonResponse({
-        'success': False,
-        'error': 'POST so\'rov kerak'
-    }, status=405)
+    return JsonResponse({'success': False, 'error': "POST so'rov kerak"}, status=405)

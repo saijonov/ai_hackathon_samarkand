@@ -4,11 +4,11 @@ import json
 from django.conf import settings
 from django.contrib import messages
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, redirect, render
-from core.permissions import MEDICAL_ROLES, role_required
+from django.shortcuts import redirect, render
 from django.views.decorators.csrf import csrf_exempt
 from elevenlabs.client import ElevenLabs
 
+from core.permissions import MEDICAL_ROLES, role_required
 from ml_models.predictor import (
     get_risk_level_uzbek,
     predict_diabetes,
@@ -16,26 +16,22 @@ from ml_models.predictor import (
     predict_heart_disease,
     predict_heart_disease_from_protocol,
 )
-from patients.models import Patient
+from patients.selectors import clinic_patient
 
 from .gpt_service import extract_medical_data_from_transcript, get_schema_for_protocol
 from .models import HealthScreening, Protocol
+from .selectors import clinic_protocol
 
 
 @role_required(*MEDICAL_ROLES)
 def protocol_list(request, pk):
-    patient = get_object_or_404(Patient, pk=pk)
-
-    context = {
-        'patient': patient,
-        'protocols': patient.protokollar.all(),
-    }
-    return render(request, 'protocols/protocol_list.html', context)
+    patient = clinic_patient(request.user.klinika, pk)
+    return render(request, 'protocols/protocol_list.html', {'patient': patient, 'protocols': patient.protokollar.all()})
 
 
 @role_required(*MEDICAL_ROLES)
 def protocol_create(request, pk):
-    patient = get_object_or_404(Patient, pk=pk)
+    patient = clinic_patient(request.user.klinika, pk)
 
     if request.method == 'POST':
         try:
@@ -89,8 +85,7 @@ def protocol_create(request, pk):
                 risk = predict_heart_disease_from_protocol(protocol)
 
             protocol.ai_prediction = round(risk * 100, 2)
-            risk_info = get_risk_level_uzbek(risk)
-            protocol.risk_level = risk_info['label']
+            protocol.risk_level = get_risk_level_uzbek(risk)['label']
             protocol.save()
 
             if protocol.qand_kasalligi and not patient.qand_kasalligi:
@@ -109,26 +104,18 @@ def protocol_create(request, pk):
         except Exception as e:
             messages.error(request, f"Xato: {str(e)}")
 
-    context = {
-        'patient': patient,
-    }
-    return render(request, 'protocols/protocol_form.html', context)
+    return render(request, 'protocols/protocol_form.html', {'patient': patient})
 
 
 @role_required(*MEDICAL_ROLES)
 def protocol_detail(request, pk):
-    protocol = get_object_or_404(Protocol, pk=pk)
-
-    context = {
-        'protocol': protocol,
-        'patient': protocol.bemor,
-    }
-    return render(request, 'protocols/protocol_detail.html', context)
+    protocol = clinic_protocol(request.user.klinika, pk)
+    return render(request, 'protocols/protocol_detail.html', {'protocol': protocol, 'patient': protocol.bemor})
 
 
 @role_required(*MEDICAL_ROLES)
 def health_screening_create(request, pk):
-    patient = get_object_or_404(Patient, pk=pk)
+    patient = clinic_patient(request.user.klinika, pk)
 
     if request.method == 'POST':
         try:
@@ -149,21 +136,18 @@ def health_screening_create(request, pk):
                 izoh=request.POST.get('izoh', ''),
             )
 
-            diabetes_risk = predict_diabetes(
+            screening.qand_ehtimoli = predict_diabetes(
                 patient,
                 glucose=float(glyukoza) if glyukoza else None,
                 bmi=float(bmi) if bmi else None,
                 blood_pressure=int(qon_bosimi_past) if qon_bosimi_past else None
             )
 
-            heart_risk = predict_heart_disease(
+            screening.yurak_ehtimoli = predict_heart_disease(
                 patient,
                 blood_pressure=int(qon_bosimi_yuqori) if qon_bosimi_yuqori else None,
                 cholesterol=float(request.POST.get('holesterin')) if request.POST.get('holesterin') else None
             )
-
-            screening.qand_ehtimoli = diabetes_risk
-            screening.yurak_ehtimoli = heart_risk
             screening.save()
 
             messages.success(request, "Tekshiruv muvaffaqiyatli saqlandi!")
@@ -171,8 +155,7 @@ def health_screening_create(request, pk):
         except Exception as e:
             messages.error(request, f"Xato: {str(e)}")
 
-    context = {'patient': patient}
-    return render(request, 'protocols/screening_form.html', context)
+    return render(request, 'protocols/screening_form.html', {'patient': patient})
 
 
 @csrf_exempt
@@ -206,10 +189,7 @@ def transcribe_audio(request):
                 'message': f'Xato: {str(e)}'
             }, status=400)
 
-    return JsonResponse({
-        'success': False,
-        'message': 'Audio fayl topilmadi'
-    }, status=400)
+    return JsonResponse({'success': False, 'message': 'Audio fayl topilmadi'}, status=400)
 
 
 @csrf_exempt
@@ -222,40 +202,19 @@ def extract_from_transcript(request):
             transcript = data.get('transcript')
 
             if not protocol_type or not transcript:
-                return JsonResponse({
-                    'success': False,
-                    'error': 'protocol_type va transcript kerak'
-                }, status=400)
+                return JsonResponse({'success': False, 'error': 'protocol_type va transcript kerak'}, status=400)
 
             extracted_data = extract_medical_data_from_transcript(protocol_type, transcript)
 
             if 'error' in extracted_data:
-                return JsonResponse({
-                    'success': False,
-                    'error': extracted_data['error']
-                }, status=400)
+                return JsonResponse({'success': False, 'error': extracted_data['error']}, status=400)
 
-            return JsonResponse({
-                'success': True,
-                'data': extracted_data,
-                'message': "Ma'lumotlar muvaffaqiyatli ajratib olindi!"
-            })
+            return JsonResponse({'success': True, 'data': extracted_data})
 
         except json.JSONDecodeError:
-            return JsonResponse({
-                'success': False,
-                'error': 'Noto\'g\'ri JSON format'
-            }, status=400)
-        except Exception as e:
-            return JsonResponse({
-                'success': False,
-                'error': str(e)
-            }, status=500)
+            return JsonResponse({'success': False, 'error': "Noto'g'ri JSON format"}, status=400)
 
-    return JsonResponse({
-        'success': False,
-        'error': 'POST so\'rov kerak'
-    }, status=405)
+    return JsonResponse({'success': False, 'error': "POST so'rov kerak"}, status=405)
 
 
 @role_required(*MEDICAL_ROLES)
@@ -264,5 +223,4 @@ def get_protocol_schema(request):
     if not protocol_type:
         return JsonResponse({'error': 'type parametri kerak'}, status=400)
 
-    schema = get_schema_for_protocol(protocol_type)
-    return JsonResponse({'schema': schema})
+    return JsonResponse({'schema': get_schema_for_protocol(protocol_type)})
